@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Грамматика" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f0e6" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121417" />
+    <meta
+      name="description"
+      content="Карманный справочник финской грамматики для начинающих: таблицы, примеры и разговорный вариант. Работает офлайн."
+    />
+    <title>Финская грамматика</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="margin:1rem;font:17px/1.4 -apple-system,BlinkMacSystemFont,sans-serif">
+        Чтобы открыть справочник, включите JavaScript.
+      </p>
+    </noscript>
+    <script>
+      window.onerror = function (message, source, line, col) {
+        var text = String(message) + " @" + (line || "?") + ":" + (col || "?")
+        var el = document.getElementById("js-error")
+        if (!el) {
+          el = document.createElement("div")
+          el.id = "js-error"
+          el.setAttribute("role", "alert")
+          el.style.cssText =
+            "position:fixed;z-index:100;left:8px;right:8px;top:8px;background:#9f1239;color:#fff;padding:8px 10px;border-radius:10px;font:14px/1.35 -apple-system,BlinkMacSystemFont,sans-serif"
+          document.documentElement.appendChild(el)
+        }
+        el.textContent = text
+      }
+      window.onunhandledrejection = function (event) {
+        var reason = event && event.reason
+        var message = (reason && (reason.message || reason)) || "unhandledrejection"
+        window.onerror(String(message), "", 0, 0)
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
