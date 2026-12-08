@@ -94,9 +94,11 @@ npm run build
 
 Workflow: `.github/workflows/pages.yml`. Он собирает проект и отдаёт папку `dist` в GitHub Pages.
 
-В репозитории источник Pages должен быть **GitHub Actions**, не «Deploy from a branch»:
+Источник Pages лучше переключить на **GitHub Actions**, а не «Deploy from a branch»:
 
 Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+
+Пока источник — ветка `main`, GitHub параллельно публикует сырые файлы репозитория. Workflow после сборки ждёт и выкладывает уже собранный `dist`, чтобы на сайте осталась рабочая версия. После переключения источника это ожидание пропускается.
 
 Базовый путь Vite — `/finnish-app/`, поэтому ассеты ищутся на `https://inser7.github.io/finnish-app/`.
 
