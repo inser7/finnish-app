@@ -17,6 +17,8 @@
   --good-bg: #d7eadb;
   --good-ink: #1d4a32;
   --shadow: 0 1px 2px rgba(48, 36, 12, 0.05);
+  --fill: #1d4e89;
+  --on-fill: #ffffff;
   --header-h: 0px;
 }
 
@@ -40,6 +42,8 @@
     --good-bg: #1d3328;
     --good-ink: #c9ead4;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --fill: #1d4e89;
+    --on-fill: #ffffff;
   }
 }
 
@@ -203,9 +207,8 @@ h3 {
 
 .clear {
   position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: 2px;
+  top: 2px;
   width: 44px;
   height: 44px;
   border: 0;
@@ -619,6 +622,145 @@ td.wrap {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.card-score {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.quiz-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+
+.quiz-best {
+  color: var(--muted);
+}
+
+.quiz-go,
+.quiz-next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  border: 1px solid var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.quiz-go-secondary,
+.quiz-next-secondary {
+  background: var(--bg-elev);
+  color: var(--accent);
+}
+
+.quiz-card h2,
+.feedback h2 {
+  font-size: 1.2rem;
+  margin-bottom: 0.7rem;
+}
+
+.quiz-detail {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.choice {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  text-align: left;
+  font-size: 1.0625rem;
+}
+
+.choice:disabled {
+  opacity: 1;
+}
+
+.choice-right {
+  border-color: var(--good-ink);
+  background: var(--good-bg);
+}
+
+.choice-wrong {
+  border-color: var(--bad-ink);
+  background: var(--bad-bg);
+}
+
+.quiz-field {
+  display: block;
+}
+
+.quiz-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-elev);
+  font-size: 1.0625rem;
+}
+
+.empty-note {
+  margin-top: 0.45rem;
+  color: var(--warn-ink);
+}
+
+.feedback {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 16px;
+}
+
+.feedback .quiz-next,
+form .quiz-next {
+  margin-top: 0.9rem;
+}
+
+.feedback p + p {
+  margin-top: 0.65rem;
+}
+
+.feedback-ok {
+  background: var(--good-bg);
+  color: var(--good-ink);
+}
+
+.feedback-bad {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.feedback .fi,
+.feedback .badge {
+  color: inherit;
+}
+
+.score-count {
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 @media (min-width: 720px) {

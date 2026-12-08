@@ -1,20 +1,39 @@
 import { useEffect, useState } from "react"
+import { MIXED_KEY } from "./data/quiz.ts"
 import { topics, type Mistake, type RuleTable, type Topic } from "./data/rules.ts"
+import { QuizScreen, TopicQuizLinks } from "./QuizScreen.tsx"
 import { filterTopics } from "./search.ts"
+import { readQuizStore } from "./quizStore.ts"
 import { speakFinnish, spokenPhrase, watchVoices } from "./speech.ts"
 
-function topicIdFromHash(): string {
-  return window.location.hash.replace(/^#\/?/, "").replace(/\/$/, "")
+type Route =
+  | { name: "home" }
+  | { name: "topic"; id: string }
+  | { name: "quiz"; id: string; retry: boolean }
+  | { name: "missing" }
+
+function parseRoute(): Route {
+  const raw = window.location.hash.replace(/^#\/?/, "").replace(/\/$/, "")
+  if (!raw) return { name: "home" }
+  if (raw === "quiz" || raw.startsWith("quiz/")) {
+    const rest = raw.startsWith("quiz/") ? raw.slice("quiz/".length) : ""
+    const [id, extra] = rest.split("/")
+    if (!id) return { name: "missing" }
+    if (id !== MIXED_KEY && !topics.some((topic) => topic.id === id)) return { name: "missing" }
+    return { name: "quiz", id, retry: extra === "retry" }
+  }
+  if (topics.some((topic) => topic.id === raw)) return { name: "topic", id: raw }
+  return { name: "missing" }
 }
 
-function useTopicId(): string {
-  const [id, setId] = useState(topicIdFromHash)
+function useRoute(): Route {
+  const [route, setRoute] = useState(parseRoute)
   useEffect(() => {
-    const onChange = () => setId(topicIdFromHash())
+    const onChange = () => setRoute(parseRoute())
     window.addEventListener("hashchange", onChange)
     return () => window.removeEventListener("hashchange", onChange)
   }, [])
-  return id
+  return route
 }
 
 function topicWord(count: number): string {
@@ -166,6 +185,18 @@ function HomeScreen({ query, onQuery }: { query: string; onQuery: (value: string
         <p className="meta-line" aria-live="polite">
           {status}
         </p>
+        <div className="quiz-links">
+          <a className="quiz-go" href={`#quiz/${MIXED_KEY}`}>
+            Смешанный тест
+          </a>
+          {readQuizStore().best[MIXED_KEY] ? (
+            <p className="quiz-best">
+              Лучший результат: {readQuizStore().best[MIXED_KEY]?.correct} из {readQuizStore().best[MIXED_KEY]?.total}
+            </p>
+          ) : (
+            <p className="quiz-best">Вопросы по всем темам, вперемешку.</p>
+          )}
+        </div>
         {results.length === 0 ? (
           <p className="empty">Попробуйте minä, olla, koira или слово «вопрос».</p>
         ) : (
@@ -177,6 +208,11 @@ function HomeScreen({ query, onQuery }: { query: string; onQuery: (value: string
                   <span className="card-text">
                     <span className="card-title">{topic.title}</span>
                     <span className="card-summary">{hint ?? topic.summary}</span>
+                    {readQuizStore().best[topic.id] ? (
+                      <span className="card-score">
+                        Лучший {readQuizStore().best[topic.id]?.correct}/{readQuizStore().best[topic.id]?.total}
+                      </span>
+                    ) : null}
                   </span>
                 </a>
               </li>
@@ -219,6 +255,7 @@ function TopicScreen({ topic }: { topic: Topic }) {
           <SpeakButton text={topic.fiTitle} />
         </div>
         <p className="lead">{topic.lead}</p>
+        <TopicQuizLinks topicId={topic.id} />
         {topic.notes.length > 0 ? (
           <div className="prose">
             {topic.notes.map((paragraph) => (
@@ -301,27 +338,36 @@ function NotFound() {
 }
 
 export default function App() {
-  const id = useTopicId()
-  const topic = topics.find((item) => item.id === id) ?? null
+  const route = useRoute()
+  const topic = route.name === "topic" ? (topics.find((item) => item.id === route.id) ?? null) : null
   const [query, setQuery] = useState("")
 
   useEffect(() => watchVoices(), [])
 
   useEffect(() => {
+    const quizTitle =
+      route.name === "quiz" ? (route.id === MIXED_KEY ? "Смешанный тест" : topics.find((item) => item.id === route.id)?.title) : null
     document.title = topic
       ? `${topic.title} — финская грамматика`
-      : id
-        ? "Тема не найдена — финская грамматика"
-        : "Финская грамматика"
+      : quizTitle
+        ? `${quizTitle} — тест`
+        : route.name === "missing"
+          ? "Тема не найдена — финская грамматика"
+          : "Финская грамматика"
     window.scrollTo(0, 0)
-  }, [id, topic])
+  }, [route, topic])
+
+  let screen = <HomeScreen query={query} onQuery={setQuery} />
+  if (route.name === "topic" && topic) screen = <TopicScreen topic={topic} />
+  if (route.name === "quiz") screen = <QuizScreen key={`${route.id}-${route.retry}`} topicKey={route.id} retry={route.retry} />
+  if (route.name === "missing" || (route.name === "topic" && !topic)) screen = <NotFound />
 
   return (
     <div className="app">
       <a className="skip" href="#content">
         К содержанию
       </a>
-      {topic ? <TopicScreen topic={topic} /> : id ? <NotFound /> : <HomeScreen query={query} onQuery={setQuery} />}
+      {screen}
     </div>
   )
 }
